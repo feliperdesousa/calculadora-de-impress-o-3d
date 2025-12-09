@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Preço - Impressão 3D</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .result-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 24px;
+      color: white;
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+    
+    .input-field:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .calculate-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .calculate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .calculate-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="w-full h-full overflow-auto" style="background: linear-gradient(to bottom right, #f8fafc, #e0e7ff);">
+   <div class="min-h-full w-full px-4 py-8">
+    <div class="max-w-4xl mx-auto"><!-- Header -->
+     <div class="text-center mb-8">
+      <h1 id="calculator-title" class="text-4xl font-bold mb-2" style="color: #1e293b;">Calculadora de Preço - Impressão 3D</h1>
+      <p id="printer-model" class="text-xl" style="color: #64748b;">Ender 3 V3 KE</p>
+     </div><!-- Main Card -->
+     <div class="bg-white rounded-2xl shadow-2xl p-8 mb-6"><!-- Input Section -->
+      <div class="space-y-6 mb-8"><!-- Tempo de Impressão -->
+       <div><label for="tempo_horas_min" class="block text-sm font-semibold mb-2" style="color: #334155;">Tempo de Impressão (hh:mm)</label> <input type="text" id="tempo_horas_min" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0;" placeholder="Ex: 02:30" pattern="[0-9]{1,2}:[0-9]{2}">
+       </div><!-- Consumo de Energia -->
+       <div><label class="block text-sm font-semibold mb-2" style="color: #334155;">Consumo Médio (W)</label>
+        <div class="flex gap-4 mb-2"><label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_consumo" value="predefinido" id="consumo_predefinido" checked class="mr-2"> <span style="color: #334155; font-size: 14px;">Usar 160W</span> </label> <label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_consumo" value="personalizado" id="consumo_personalizado" class="mr-2"> <span style="color: #334155; font-size: 14px;">Personalizado</span> </label>
+        </div><input type="number" id="consumo_energia_w" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0; background-color: #f1f5f9;" value="160" readonly>
+       </div><!-- Preço da Energia -->
+       <div><label class="block text-sm font-semibold mb-2" style="color: #334155;">Preço da Energia (R$/kWh)</label>
+        <div class="flex gap-4 mb-2"><label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_preco_kwh" value="predefinido" id="preco_predefinido" checked class="mr-2"> <span style="color: #334155; font-size: 14px;">Usar R$ 0,53</span> </label> <label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_preco_kwh" value="personalizado" id="preco_personalizado" class="mr-2"> <span style="color: #334155; font-size: 14px;">Personalizado</span> </label>
+        </div><input type="number" id="preco_kwh" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0; background-color: #f1f5f9;" value="0.53" readonly step="0.01">
+       </div><!-- Material Utilizado -->
+       <div><label for="material_gramas" class="block text-sm font-semibold mb-2" style="color: #334155;">Material utilizado (gramas)</label> <input type="number" id="material_gramas" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0;" placeholder="Ex: 50" step="1" min="0">
+       </div><!-- Preço do Filamento -->
+       <div><label for="preco_kg" class="block text-sm font-semibold mb-2" style="color: #334155;">Preço do filamento (R$/kg)</label> <input type="number" id="preco_kg" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0;" placeholder="Ex: 90" step="0.01" min="0">
+       </div><!-- Margem de Lucro -->
+       <div><label class="block text-sm font-semibold mb-2" style="color: #334155;">Margem de Lucro</label>
+        <div class="flex gap-4 mb-2"><label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_margem" value="percentual" id="tipo_percentual" checked class="mr-2"> <span style="color: #334155; font-size: 14px;">Percentual (%)</span> </label> <label class="flex items-center cursor-pointer"> <input type="radio" name="tipo_margem" value="reais" id="tipo_reais" class="mr-2"> <span style="color: #334155; font-size: 14px;">Valor Fixo (R$)</span> </label>
+        </div><input type="number" id="margem_lucro" class="input-field w-full px-4 py-3 border-2 rounded-lg transition-all" style="border-color: #e2e8f0;" placeholder="Ex: 30" step="0.01" min="0">
+       </div>
+      </div><!-- Buttons -->
+      <div class="flex gap-4 mb-8"><button id="calculate-btn" class="calculate-btn flex-1 text-white font-semibold py-4 px-6 rounded-lg" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"> <span id="calculate-button-text">Calcular Preço</span> </button> <button id="clear-btn" class="flex-1 font-semibold py-4 px-6 rounded-lg border-2 transition-all hover:bg-gray-50" style="color: #64748b; border-color: #e2e8f0;"> <span id="clear-button-text">Limpar</span> </button>
+      </div><!-- Results Section -->
+      <div id="results" style="display: none;">
+       <div class="result-card">
+        <h2 class="text-2xl font-bold mb-6">💰 Resultado do Cálculo</h2>
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+         <div class="bg-white bg-opacity-20 rounded-lg p-4">
+          <p class="text-sm font-medium opacity-90 mb-1">Custo de Energia</p>
+          <p id="result-energia" class="text-2xl font-bold">R$ 0,00</p>
+         </div>
+         <div class="bg-white bg-opacity-20 rounded-lg p-4">
+          <p class="text-sm font-medium opacity-90 mb-1">Custo de Material</p>
+          <p id="result-material" class="text-2xl font-bold">R$ 0,00</p>
+         </div>
+        </div>
+        <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+         <p class="text-sm font-medium opacity-90 mb-1">Custo Total Bruto</p>
+         <p id="result-bruto" class="text-3xl font-bold">R$ 0,00</p>
+        </div>
+        <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+         <p class="text-sm font-medium opacity-90 mb-1">Valor da Margem de Lucro</p>
+         <p id="result-margem-valor" class="text-2xl font-bold">R$ 0,00</p>
+        </div>
+        <div class="bg-white rounded-lg p-6 text-center">
+         <p class="text-sm font-semibold mb-2" style="color: #667eea;">Preço Final Sugerido</p>
+         <p id="result-final" class="text-4xl font-bold" style="color: #667eea;">R$ 0,00</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      calculator_title: "Calculadora de Preço - Impressão 3D",
+      printer_model: "Ender 3 V3 KE",
+      calculate_button: "Calcular Preço",
+      clear_button: "Limpar",
+      background_color: "#f8fafc",
+      surface_color: "#ffffff",
+      text_color: "#1e293b",
+      primary_action_color: "#667eea",
+      secondary_action_color: "#64748b"
+    };
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      }).format(value);
+    }
+
+    function calculatePrice() {
+      const tempoInput = document.getElementById('tempo_horas_min').value || "0:0";
+      const timeParts = tempoInput.split(':');
+      const horas = parseFloat(timeParts[0]) || 0;
+      const minutos = parseFloat(timeParts[1]) || 0;
+      const tempoDecimal = horas + (minutos / 60);
+      
+      const consumoEnergiaW = parseFloat(document.getElementById('consumo_energia_w').value) || 160;
+      const precoKwh = parseFloat(document.getElementById('preco_kwh').value) || 0.53;
+      const materialGramas = parseFloat(document.getElementById('material_gramas').value) || 0;
+      const precoKg = parseFloat(document.getElementById('preco_kg').value) || 0;
+      const margemLucro = parseFloat(document.getElementById('margem_lucro').value) || 0;
+      const tipoMargem = document.querySelector('input[name="tipo_margem"]:checked').value;
+
+      const custoEnergia = (tempoDecimal * consumoEnergiaW / 1000) * precoKwh;
+      const custoMaterial = (materialGramas / 1000) * precoKg;
+      const custoTotalBruto = custoEnergia + custoMaterial;
+      
+      let valorMargemLucro;
+      if (tipoMargem === 'percentual') {
+        valorMargemLucro = custoTotalBruto * (margemLucro / 100);
+      } else {
+        valorMargemLucro = margemLucro;
+      }
+      
+      const valorFinal = custoTotalBruto + valorMargemLucro;
+
+      document.getElementById('result-energia').textContent = formatCurrency(custoEnergia);
+      document.getElementById('result-material').textContent = formatCurrency(custoMaterial);
+      document.getElementById('result-bruto').textContent = formatCurrency(custoTotalBruto);
+      document.getElementById('result-margem-valor').textContent = formatCurrency(valorMargemLucro);
+      document.getElementById('result-final').textContent = formatCurrency(valorFinal);
+
+      document.getElementById('results').style.display = 'block';
+    }
+
+    function clearForm() {
+      document.getElementById('tempo_horas_min').value = '';
+      document.getElementById('material_gramas').value = '';
+      document.getElementById('preco_kg').value = '';
+      document.getElementById('margem_lucro').value = '';
+      document.getElementById('results').style.display = 'none';
+      
+      // Resetar consumo de energia
+      document.getElementById('consumo_predefinido').checked = true;
+      const consumoInput = document.getElementById('consumo_energia_w');
+      consumoInput.value = '160';
+      consumoInput.readOnly = true;
+      consumoInput.style.backgroundColor = '#f1f5f9';
+      
+      // Resetar preço da energia
+      document.getElementById('preco_predefinido').checked = true;
+      const precoInput = document.getElementById('preco_kwh');
+      precoInput.value = '0.53';
+      precoInput.readOnly = true;
+      precoInput.style.backgroundColor = '#f1f5f9';
+      
+      // Resetar margem de lucro
+      document.getElementById('tipo_percentual').checked = true;
+      document.getElementById('margem_lucro').placeholder = 'Ex: 30';
+    }
+
+    document.getElementById('calculate-btn').addEventListener('click', calculatePrice);
+    document.getElementById('clear-btn').addEventListener('click', clearForm);
+    
+    document.getElementById('tipo_percentual').addEventListener('change', function() {
+      document.getElementById('margem_lucro').placeholder = 'Ex: 30';
+    });
+    
+    document.getElementById('tipo_reais').addEventListener('change', function() {
+      document.getElementById('margem_lucro').placeholder = 'Ex: 15.00';
+    });
+
+    // Controle do consumo de energia
+    document.getElementById('consumo_predefinido').addEventListener('change', function() {
+      const input = document.getElementById('consumo_energia_w');
+      input.value = '160';
+      input.readOnly = true;
+      input.style.backgroundColor = '#f1f5f9';
+    });
+    
+    document.getElementById('consumo_personalizado').addEventListener('change', function() {
+      const input = document.getElementById('consumo_energia_w');
+      input.readOnly = false;
+      input.style.backgroundColor = '#ffffff';
+      input.focus();
+    });
+
+    // Controle do preço da energia
+    document.getElementById('preco_predefinido').addEventListener('change', function() {
+      const input = document.getElementById('preco_kwh');
+      input.value = '0.53';
+      input.readOnly = true;
+      input.style.backgroundColor = '#f1f5f9';
+    });
+    
+    document.getElementById('preco_personalizado').addEventListener('change', function() {
+      const input = document.getElementById('preco_kwh');
+      input.readOnly = false;
+      input.style.backgroundColor = '#ffffff';
+      input.focus();
+    });
+
+    async function onConfigChange(config) {
+      const calculatorTitle = config.calculator_title || defaultConfig.calculator_title;
+      const printerModel = config.printer_model || defaultConfig.printer_model;
+      const calculateButton = config.calculate_button || defaultConfig.calculate_button;
+      const clearButton = config.clear_button || defaultConfig.clear_button;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.getElementById('calculator-title').textContent = calculatorTitle;
+      document.getElementById('calculator-title').style.color = textColor;
+      
+      document.getElementById('printer-model').textContent = printerModel;
+      document.getElementById('printer-model').style.color = secondaryActionColor;
+      
+      document.getElementById('calculate-button-text').textContent = calculateButton;
+      document.getElementById('clear-button-text').textContent = clearButton;
+
+      document.querySelector('.w-full.h-full.overflow-auto').style.background = `linear-gradient(to bottom right, ${backgroundColor}, #e0e7ff)`;
+      
+      const labels = document.querySelectorAll('label');
+      labels.forEach(label => {
+        label.style.color = textColor;
+      });
+
+      document.getElementById('calculate-btn').style.background = `linear-gradient(135deg, ${primaryActionColor} 0%, #764ba2 100%)`;
+      document.getElementById('clear-btn').style.color = secondaryActionColor;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["calculator_title", config.calculator_title || defaultConfig.calculator_title],
+          ["printer_model", config.printer_model || defaultConfig.printer_model],
+          ["calculate_button", config.calculate_button || defaultConfig.calculate_button],
+          ["clear_button", config.clear_button || defaultConfig.clear_button]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ab69aa196eb3646',t:'MTc2NTMwNTM0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
